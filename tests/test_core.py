@@ -11,6 +11,7 @@ from fefos import (
     mix,
     parse_formula,
 )
+from fefos.cli import load_model, main
 from fefos.legacy import PaperFEFOS
 
 
@@ -163,3 +164,30 @@ def test_published_predictions_are_reproduced():
     assert len(rep) == 2327
     diff = (rep.reproduced_prediction - rep.published_prediction).abs()
     assert diff.max() < 2e-4  # published values are rounded to 4 decimals
+
+
+def test_shipped_data():
+    model = load_model()
+    assert model.predict("SrTiO3").formation_energy == pytest.approx(-3.335, abs=1e-3)
+
+
+@pytest.mark.parametrize(
+    "argv, message",
+    [
+        (["predict", "Foo"], "Cannot parse"),
+        (["predict", "MoTe2"], "not a supported anion"),
+        (["curves", "Xx", "O", "--q", "2"], "No Xx–O binary data"),
+        (["curves", "Cr", "O", "--q", "-1"], "--q must be"),
+        (["predict", "--data", "nowhere", "SrTiO3"], "not found"),
+    ],
+)
+def test_cli_explains_bad_input(argv, message, capsys):
+    with pytest.raises(SystemExit) as stopped:
+        main(argv)
+    assert stopped.value.code == 1
+    assert message in capsys.readouterr().err
+
+
+def test_missing_energies_are_refused():
+    with pytest.raises(ValueError, match="Non-finite"):
+        FEFOS.from_binary_entries([{"composition": "TiO2", "formation_energy_per_atom": float("nan")}])

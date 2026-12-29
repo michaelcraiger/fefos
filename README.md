@@ -1,9 +1,11 @@
 # FEFOS: Formation Energies From Oxidation States
 
-<p align="center"><img src="docs/paper_2023_mixing.jpg" width="320" alt="Mixing two oxides"></p>
+<p align="center"><img src="docs/paper_2023_mixing.jpg" width="320" alt="FEFOS mixes the formation-energy curves of two oxides, as functions of oxidation state, to predict a mixed oxide"></p>
 
-FEFOS predicts the formation energy of a mixed compound from nothing but the
-binary compounds of its elements. Each element's formation energy is described
+FEFOS is a Python package that predicts the formation energy of mixed oxides,
+sulfides, nitrides, halides and other inorganic compounds from nothing but the
+binary compounds of their elements. You don't need a DFT calculation of the mixed
+compound, so it suits quick stability screening, including high-entropy oxides. Each element's formation energy is described
 as a function of its oxidation state, and the compound's energy is the
 charge-neutral combination of those curves that minimises the total.
 
@@ -13,7 +15,8 @@ The method was introduced for binary-cation oxides in
 method from two cations sharing O²⁻ to:
 
 * **any number of cations** (ternary, quaternary, … high-entropy compounds);
-* **any anion**: O, S, Se, Te, N, P, C, H, F, Cl, Br, I;
+* **twelve anions**: O, S, Se, Te, N, P, C, H, F, Cl, Br, I. The anion must be the
+  compound's most electronegative element, so PbTe, MoTe₂ and K₂PtH₆ are not covered;
 * **any stoichiometry**: e.g. spinels (mean oxidation state 8/3), not just MO, M₂O₃, MO₂;
 * **curves fitted automatically** to each element's convex hull, so no hand-tuned coefficients remain.
 

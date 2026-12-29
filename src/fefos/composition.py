@@ -114,7 +114,8 @@ class IonicComposition:
         if valence is None:
             if anion not in ANION_VALENCE:
                 raise ValueError(
-                    f"No default valence for anion {anion}; pass `valence=` explicitly"
+                    f"{anion} is the most electronegative element of {comp} but is not a "
+                    f"supported anion ({', '.join(ANION_VALENCE)})"
                 )
             valence = ANION_VALENCE[anion]
         n_cat = sum(n for el, n in comp.items() if el != anion)

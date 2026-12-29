@@ -20,7 +20,13 @@ def load_model(data: str | Path = DEFAULT_DATA, mode: str = "linear", window: fl
     """FEFOS built from the binary compounds of a downloaded MP snapshot."""
     import pandas as pd
 
-    binaries = pd.read_csv(Path(data) / "binaries.csv")
+    path = Path(data) / "binaries.csv"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} not found; the hull data ship with the repository, "
+            "install FEFOS from a clone (pip install -e .) or pass a data directory"
+        )
+    binaries = pd.read_csv(path)
     return FEFOS.from_binary_entries(binary_records(binaries), mode=mode, window=window)
 
 
@@ -41,6 +47,10 @@ def _predict(args) -> None:
 
 def _curves(args) -> None:
     model = load_model(args.data, "quadratic" if args.mode == "linear" else args.mode, args.window)
+    if (args.element, args.anion) not in model.hulls:
+        raise KeyError(f"No {args.element}–{args.anion} binary data available")
+    if args.q < 0:
+        raise ValueError("--q must be >= 0")
     hull = model.hulls[(args.element, args.anion)]
     print(f"{args.element}–{args.anion} hull vertices (OS, eV/cation):")
     for q, e in zip(hull.vertices_q, hull.vertices_e):
@@ -89,7 +99,10 @@ def main(argv: list[str] | None = None) -> None:
     r = sub.add_parser("reproduce-paper", help="recompute the 2023 published predictions")
     r.set_defaults(func=_reproduce)
     args = ap.parse_args(argv)
-    args.func(args)
+    try:
+        args.func(args)
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        ap.exit(1, f"fefos: error: {e.args[0]}\n")
 
 
 if __name__ == "__main__":

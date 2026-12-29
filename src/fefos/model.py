@@ -97,6 +97,9 @@ class FEFOS:
             comp = as_composition(rec["composition"])
             if len(comp) != 2 or most_electronegative(comp) not in ANION_VALENCE:
                 continue
+            ef = float(rec["formation_energy_per_atom"])
+            if not np.isfinite(ef):
+                raise ValueError(f"Non-finite formation energy for {rec['composition']!r}")
             ionic = IonicComposition.from_composition(comp)
             (element,) = ionic.cations
             grouped[(element, ionic.anion)].append(
@@ -105,7 +108,7 @@ class FEFOS:
                     str(rec.get("formula", "")),
                     comp[element],
                     comp[ionic.anion],
-                    float(rec["formation_energy_per_atom"]),
+                    ef,
                 )
             )
         hulls = {
