@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: If you use this code, please cite the paper.
+message: If you use this code or data, please cite the paper.
 title: "FEFOS: Formation Energies From Oxidation States"
 type: software
 authors:
   - {family-names: Craig, given-names: Michael John, orcid: "https://orcid.org/0000-0003-3721-518X"}
-license: MIT
+license-url: https://github.com/michaelcraiger/fefos/blob/main/LICENSE.md
 repository-code: https://github.com/michaelcraiger/fefos
 preferred-citation:
   type: article
